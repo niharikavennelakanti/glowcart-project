@@ -1,5 +1,5 @@
 import "./App.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import beanie from "./images/banie.webp";
 import blender from "./images/beauty blender.jpeg";
@@ -49,13 +49,16 @@ function App() {
 
   const [page, setPage] = useState("home");
   const [cart, setCart] = useState([]);
+
   const [wishlist, setWishlist] = useState(() => {
-  const saved = localStorage.getItem("wishlist");
-  return saved ? JSON.parse(saved) : [];
-});
-useEffect(() => {
-  localStorage.setItem("wishlist", JSON.stringify(wishlist));
-}, [wishlist]);
+    const saved = localStorage.getItem("wishlist");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("wishlist", JSON.stringify(wishlist));
+  }, [wishlist]);
+
   const [orders, setOrders] = useState([]);
 
   const [search, setSearch] = useState("");
@@ -118,72 +121,83 @@ useEffect(() => {
     { name:"Travel Pouch", price:699, img:travel, category:"Accessories" }
   ];
 
-  const filteredProducts = products.filter((item)=>{
+  const filteredProducts = products.filter((item) => {
     const matchSearch = item.name.toLowerCase().includes(search.toLowerCase());
-    const matchFilter = filter==="All" || item.category===filter;
+    const matchFilter = filter === "All" || item.category === filter;
     return matchSearch && matchFilter;
   });
 
   const loginUser = () => {
-    if(!loginData.name || !loginData.email){
+    if (!loginData.name || !loginData.email) {
       alert("Fill all fields babe 💖");
       return;
     }
+
     setUser(loginData);
     setIsLoggedIn(true);
   };
 
   const logoutUser = () => {
     setIsLoggedIn(false);
-    setUser({name:"",email:""});
+    setUser({ name: "", email: "" });
   };
 
   const addToCart = (product) => {
-    const found = cart.find((item)=>item.name===product.name);
-    if(found){
-      setCart(cart.map((item)=>
-        item.name===product.name
-          ? {...item, quantity:item.quantity+1}
-          : item
-      ));
+    const found = cart.find((item) => item.name === product.name);
+
+    if (found) {
+      setCart(
+        cart.map((item) =>
+          item.name === product.name
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        )
+      );
     } else {
-      setCart([...cart,{...product,quantity:1}]);
+      setCart([...cart, { ...product, quantity: 1 }]);
     }
   };
 
   const increaseQty = (name) => {
-    setCart(cart.map((item)=>
-      item.name===name
-        ? {...item, quantity:item.quantity+1}
-        : item
-    ));
+    setCart(
+      cart.map((item) =>
+        item.name === name
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    );
   };
 
   const decreaseQty = (name) => {
     setCart(
-      cart.map((item)=>
-        item.name===name
-          ? {...item, quantity:item.quantity-1}
-          : item
-      ).filter((item)=>item.quantity>0)
+      cart
+        .map((item) =>
+          item.name === name
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
     );
   };
 
   const toggleWishlist = (product) => {
-    const exists = wishlist.find((item)=>item.name===product.name);
-    if(exists){
-      setWishlist(wishlist.filter((item)=>item.name!==product.name));
+    const exists = wishlist.find((item) => item.name === product.name);
+
+    if (exists) {
+      setWishlist(wishlist.filter((item) => item.name !== product.name));
     } else {
-      setWishlist([...wishlist,product]);
+      setWishlist([...wishlist, product]);
     }
   };
 
   const grandTotal = cart.reduce(
-    (sum,item)=>sum + item.price*item.quantity,0
+    (sum, item) => sum + item.price * item.quantity,
+    0
   );
 
   const totalItems = cart.reduce(
-    (sum,item)=>sum + item.quantity,0
+    (sum, item) => sum + item.quantity,
+    0
   );
 
   const simulateFailover = () => {
@@ -194,26 +208,26 @@ useEffect(() => {
 
   const placeOrder = () => {
     const newOrder = {
-      id:"ORD"+Math.floor(Math.random()*100000),
-      amount:grandTotal,
-      payment:customer.payment,
-      date:new Date().toLocaleString(),
-      items:[...cart]
+      id: "ORD" + Math.floor(Math.random() * 100000),
+      amount: grandTotal,
+      payment: customer.payment,
+      date: new Date().toLocaleString(),
+      items: [...cart]
     };
 
-    setOrders([newOrder,...orders]);
+    setOrders([newOrder, ...orders]);
     setCart([]);
-    setOrdersServed(ordersServed+1);
+    setOrdersServed(ordersServed + 1);
     setShowPopup(true);
 
-    setTimeout(()=>{
+    setTimeout(() => {
       setShowPopup(false);
       setPage("invoice");
-    },2000);
+    }, 2000);
   };
 
-  if(!isLoggedIn){
-    return(
+  if (!isLoggedIn) {
+    return (
       <div className="login-page">
         <div className="login-card">
           <h1>GlowCart ✨</h1>
@@ -221,12 +235,16 @@ useEffect(() => {
 
           <input
             placeholder="Your Name"
-            onChange={(e)=>setLoginData({...loginData,name:e.target.value})}
+            onChange={(e) =>
+              setLoginData({ ...loginData, name: e.target.value })
+            }
           />
 
           <input
             placeholder="Your Email"
-            onChange={(e)=>setLoginData({...loginData,email:e.target.value})}
+            onChange={(e) =>
+              setLoginData({ ...loginData, email: e.target.value })
+            }
           />
 
           <button onClick={loginUser}>Enter Store ✨</button>
@@ -235,82 +253,45 @@ useEffect(() => {
     );
   }
 
-  return(
+  return (
     <div>
       <nav className="navbar">
-        <h2 onClick={()=>setPage("home")}>GlowCart ✨</h2>
+        <h2 onClick={() => setPage("home")}>GlowCart ✨</h2>
 
         <div>
           <button>Hi {user.name} 💖</button>
-          <button onClick={()=>setPage("home")}>Home</button>
-          <button onClick={()=>setPage("shop")}>Shop</button>
-          <button onClick={()=>setPage("wishlist")}>Wishlist ({wishlist.length})</button>
-          <button onClick={()=>setPage("cart")}>Cart ({totalItems})</button>
-          <button onClick={()=>setPage("orders")}>Orders</button>
-          <button onClick={()=>setPage("admin")}>Admin</button>
+          <button onClick={() => setPage("home")}>Home</button>
+          <button onClick={() => setPage("shop")}>Shop</button>
+          <button onClick={() => setPage("wishlist")}>
+            Wishlist ({wishlist.length})
+          </button>
+          <button onClick={() => setPage("cart")}>
+            Cart ({totalItems})
+          </button>
+          <button onClick={() => setPage("orders")}>Orders</button>
+          <button onClick={() => setPage("admin")}>Admin</button>
           <button onClick={logoutUser}>Logout</button>
         </div>
       </nav>
 
-      {showPopup && (
-        <div className="popup">
-          <div className="popup-box">
-            <h1>💳 Payment Successful</h1>
-            <p>Your order has been placed 🎉</p>
-          </div>
-        </div>
-      )}
-
-      {(page==="home" || page==="shop") && (
+      {(page === "home" || page === "shop") && (
         <>
-          {page==="home" && (
-            <section className="dashboard">
-              <h2>Cloud Dashboard ☁️</h2>
-
-              <div className="dash-grid">
-                <div className="dash-box"><h4>Region</h4><p>{activeRegion}</p></div>
-                <div className="dash-box"><h4>Status</h4><p>{dbStatus}</p></div>
-                <div className="dash-box"><h4>Orders</h4><p>{ordersServed}</p></div>
-              </div>
-
-              <button className="fail-btn" onClick={simulateFailover}>
-                Simulate Failure
-              </button>
-
-              <p>{failMsg}</p>
-            </section>
-          )}
-
           <h1 className="title">Trending Collection 💖</h1>
 
-          <div className="search-wrap">
-            <div className="search-bar">
-              <input
-                placeholder="Search products..."
-                onChange={(e)=>setSearch(e.target.value)}
-              />
-
-              <select onChange={(e)=>setFilter(e.target.value)}>
-                <option>All</option>
-                <option>Fashion</option>
-                <option>Beauty</option>
-                <option>Accessories</option>
-              </select>
-            </div>
-          </div>
-
           <section className="products">
-            {filteredProducts.map((item,index)=>(
+            {filteredProducts.map((item, index) => (
               <div className="card" key={index}>
-                <img src={item.img} alt={item.name}/>
+                <img src={item.img} alt={item.name} />
                 <h3>{item.name}</h3>
                 <p>₹{item.price}</p>
 
-                <button onClick={()=>addToCart(item)}>Add to Cart</button>
+                <button onClick={() => addToCart(item)}>
+                  Add to Cart
+                </button>
 
                 <button
-                  style={{marginTop:"10px"}}
-                  onClick={()=>toggleWishlist(item)}
+                  style={{ marginTop: "10px" }}
+                  onClick={() => toggleWishlist(item)}
                 >
                   ❤️ Wishlist
                 </button>
@@ -320,22 +301,54 @@ useEffect(() => {
         </>
       )}
 
-      {page==="cart" && (
+      {page === "wishlist" && (
+        <div className="orders-page">
+          <h1>My Wishlist ❤️</h1>
+
+          {wishlist.length === 0 ? (
+            <p>Your wishlist is empty babe 💔</p>
+          ) : (
+            wishlist.map((item, index) => (
+              <div className="cart-card" key={index}>
+                <img src={item.img} alt={item.name} />
+
+                <div className="cart-info">
+                  <h3>{item.name}</h3>
+                  <p>₹{item.price}</p>
+
+                  <button onClick={() => addToCart(item)}>
+                    Add to Cart 🛒
+                  </button>
+
+                  <button
+                    style={{ marginTop: "10px" }}
+                    onClick={() => toggleWishlist(item)}
+                  >
+                    Remove ❌
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {page === "cart" && (
         <div className="cart-page">
           <h1>Your Cart 🛒</h1>
 
-          {cart.map((item,index)=>(
+          {cart.map((item, index) => (
             <div className="cart-card" key={index}>
-              <img src={item.img} alt={item.name}/>
+              <img src={item.img} alt={item.name} />
 
               <div className="cart-info">
                 <h3>{item.name}</h3>
                 <p>₹{item.price}</p>
 
                 <div className="qty-box">
-                  <button onClick={()=>decreaseQty(item.name)}>-</button>
+                  <button onClick={() => decreaseQty(item.name)}>-</button>
                   <span>{item.quantity}</span>
-                  <button onClick={()=>increaseQty(item.name)}>+</button>
+                  <button onClick={() => increaseQty(item.name)}>+</button>
                 </div>
               </div>
             </div>
@@ -347,82 +360,10 @@ useEffect(() => {
 
           <button
             className="checkout-btn"
-            onClick={()=>setPage("checkout")}
+            onClick={() => setPage("checkout")}
           >
             Proceed to Checkout 💳
           </button>
-        </div>
-      )}
-
-      {page==="checkout" && (
-        <div className="checkout-page">
-          <h1>Checkout 💳</h1>
-
-          <input placeholder="Full Name"
-            onChange={(e)=>setCustomer({...customer,name:e.target.value})}
-          />
-
-          <input placeholder="Address"
-            onChange={(e)=>setCustomer({...customer,address:e.target.value})}
-          />
-
-          <input placeholder="Phone Number"
-            onChange={(e)=>setCustomer({...customer,phone:e.target.value})}
-          />
-
-          <select
-            onChange={(e)=>setCustomer({...customer,payment:e.target.value})}
-          >
-            <option>COD</option>
-            <option>UPI</option>
-            <option>Card</option>
-          </select>
-
-          <button className="place-btn" onClick={placeOrder}>
-            Pay Now 💖
-          </button>
-        </div>
-      )}
-
-      {page==="invoice" && orders.length>0 && (
-        <div className="orders-page">
-          <h1>Invoice 🧾</h1>
-
-          <div className="order-card">
-            <h2>{orders[0].id}</h2>
-            <p>Name: {customer.name}</p>
-            <p>Amount: ₹{orders[0].amount}</p>
-            <p>Payment: {orders[0].payment}</p>
-            <p>Date: {orders[0].date}</p>
-          </div>
-        </div>
-      )}
-
-      {page==="admin" && (
-        <div className="orders-page">
-          <h1>Admin Panel 👑</h1>
-
-          <div className="dash-grid">
-            <div className="dash-box"><h4>Total Users</h4><p>1</p></div>
-            <div className="dash-box"><h4>Total Orders</h4><p>{orders.length}</p></div>
-            <div className="dash-box"><h4>Revenue</h4><p>₹{orders.reduce((sum,o)=>sum+o.amount,0)}</p></div>
-            <div className="dash-box"><h4>Products</h4><p>{products.length}</p></div>
-          </div>
-        </div>
-      )}
-
-      {page==="orders" && (
-        <div className="orders-page">
-          <h1>My Orders 📦</h1>
-
-          {orders.map((order,index)=>(
-            <div className="order-card" key={index}>
-              <h2>{order.id}</h2>
-              <p>Date: {order.date}</p>
-              <p>Amount: ₹{order.amount}</p>
-              <p>Payment: {order.payment}</p>
-            </div>
-          ))}
         </div>
       )}
     </div>
