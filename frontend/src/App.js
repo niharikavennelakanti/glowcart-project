@@ -49,7 +49,13 @@ function App() {
 
   const [page, setPage] = useState("home");
   const [cart, setCart] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
+  const [wishlist, setWishlist] = useState(() => {
+  const saved = localStorage.getItem("wishlist");
+  return saved ? JSON.parse(saved) : [];
+});
+useEffect(() => {
+  localStorage.setItem("wishlist", JSON.stringify(wishlist));
+}, [wishlist]);
   const [orders, setOrders] = useState([]);
 
   const [search, setSearch] = useState("");
