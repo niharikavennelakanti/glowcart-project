@@ -132,7 +132,6 @@ function App() {
       alert("Fill all fields babe 💖");
       return;
     }
-
     setUser(loginData);
     setIsLoggedIn(true);
   };
@@ -262,20 +261,40 @@ function App() {
           <button>Hi {user.name} 💖</button>
           <button onClick={() => setPage("home")}>Home</button>
           <button onClick={() => setPage("shop")}>Shop</button>
-          <button onClick={() => setPage("wishlist")}>
-            Wishlist ({wishlist.length})
-          </button>
-          <button onClick={() => setPage("cart")}>
-            Cart ({totalItems})
-          </button>
+          <button onClick={() => setPage("wishlist")}>Wishlist ({wishlist.length})</button>
+          <button onClick={() => setPage("cart")}>Cart ({totalItems})</button>
           <button onClick={() => setPage("orders")}>Orders</button>
           <button onClick={() => setPage("admin")}>Admin</button>
           <button onClick={logoutUser}>Logout</button>
         </div>
       </nav>
 
+      {showPopup && (
+        <div className="popup">
+          <div className="popup-box">
+            <h1>💳 Payment Successful</h1>
+            <p>Your order has been placed 🎉</p>
+          </div>
+        </div>
+      )}
+
       {(page === "home" || page === "shop") && (
         <>
+          <section className="dashboard">
+            <h2>Cloud Dashboard ☁️</h2>
+            <div className="dash-grid">
+              <div className="dash-box"><h4>Region</h4><p>{activeRegion}</p></div>
+              <div className="dash-box"><h4>Status</h4><p>{dbStatus}</p></div>
+              <div className="dash-box"><h4>Orders</h4><p>{ordersServed}</p></div>
+            </div>
+
+            <button className="fail-btn" onClick={simulateFailover}>
+              Simulate Failure
+            </button>
+
+            <p>{failMsg}</p>
+          </section>
+
           <h1 className="title">Trending Collection 💖</h1>
 
           <section className="products">
@@ -285,9 +304,7 @@ function App() {
                 <h3>{item.name}</h3>
                 <p>₹{item.price}</p>
 
-                <button onClick={() => addToCart(item)}>
-                  Add to Cart
-                </button>
+                <button onClick={() => addToCart(item)}>Add to Cart</button>
 
                 <button
                   style={{ marginTop: "10px" }}
@@ -337,33 +354,127 @@ function App() {
         <div className="cart-page">
           <h1>Your Cart 🛒</h1>
 
-          {cart.map((item, index) => (
-            <div className="cart-card" key={index}>
-              <img src={item.img} alt={item.name} />
+          {cart.length === 0 ? (
+            <p>Your cart is empty babe 💔</p>
+          ) : (
+            <>
+              {cart.map((item, index) => (
+                <div className="cart-card" key={index}>
+                  <img src={item.img} alt={item.name} />
 
-              <div className="cart-info">
-                <h3>{item.name}</h3>
-                <p>₹{item.price}</p>
+                  <div className="cart-info">
+                    <h3>{item.name}</h3>
+                    <p>₹{item.price}</p>
 
-                <div className="qty-box">
-                  <button onClick={() => decreaseQty(item.name)}>-</button>
-                  <span>{item.quantity}</span>
-                  <button onClick={() => increaseQty(item.name)}>+</button>
+                    <div className="qty-box">
+                      <button onClick={() => decreaseQty(item.name)}>-</button>
+                      <span>{item.quantity}</span>
+                      <button onClick={() => increaseQty(item.name)}>+</button>
+                    </div>
+                  </div>
                 </div>
+              ))}
+
+              <div className="grand-total">
+                Grand Total: ₹{grandTotal}
               </div>
-            </div>
-          ))}
 
-          <div className="grand-total">
-            Grand Total: ₹{grandTotal}
-          </div>
+              <button
+                className="checkout-btn"
+                onClick={() => setPage("checkout")}
+              >
+                Proceed to Checkout 💳
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
-          <button
-            className="checkout-btn"
-            onClick={() => setPage("checkout")}
+      {page === "checkout" && (
+        <div className="checkout-page">
+          <h1>Checkout 💳</h1>
+
+          <input
+            placeholder="Full Name"
+            onChange={(e) =>
+              setCustomer({ ...customer, name: e.target.value })
+            }
+          />
+
+          <input
+            placeholder="Address"
+            onChange={(e) =>
+              setCustomer({ ...customer, address: e.target.value })
+            }
+          />
+
+          <input
+            placeholder="Phone Number"
+            onChange={(e) =>
+              setCustomer({ ...customer, phone: e.target.value })
+            }
+          />
+
+          <select
+            onChange={(e) =>
+              setCustomer({ ...customer, payment: e.target.value })
+            }
           >
-            Proceed to Checkout 💳
+            <option>COD</option>
+            <option>UPI</option>
+            <option>Card</option>
+          </select>
+
+          <button className="place-btn" onClick={placeOrder}>
+            Pay Now 💖
           </button>
+        </div>
+      )}
+
+      {page === "invoice" && (
+        <div className="orders-page">
+          <h1>Invoice 🧾</h1>
+          {orders.length > 0 && (
+            <div className="order-card">
+              <h2>{orders[0].id}</h2>
+              <p>Name: {customer.name}</p>
+              <p>Amount: ₹{orders[0].amount}</p>
+              <p>Payment: {orders[0].payment}</p>
+              <p>Date: {orders[0].date}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {page === "orders" && (
+        <div className="orders-page">
+          <h1>My Orders 📦</h1>
+
+          {orders.length === 0 ? (
+            <p>No orders yet babe 💔</p>
+          ) : (
+            orders.map((order, index) => (
+              <div className="order-card" key={index}>
+                <h2>{order.id}</h2>
+                <p>Date: {order.date}</p>
+                <p>Amount: ₹{order.amount}</p>
+                <p>Payment: {order.payment}</p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {page === "admin" && (
+        <div className="orders-page">
+          <h1>Admin Panel 👑</h1>
+
+          <div className="dash-grid">
+            <div className="dash-box"><h4>Total Users</h4><p>1</p></div>
+            <div className="dash-box"><h4>Total Orders</h4><p>{orders.length}</p></div>
+            <div className="dash-box"><h4>Revenue</h4><p>₹{orders.reduce((sum, o) => sum + o.amount, 0)}</p></div>
+            <div className="dash-box"><h4>Products</h4><p>{products.length}</p></div>
+          </div>
         </div>
       )}
     </div>
